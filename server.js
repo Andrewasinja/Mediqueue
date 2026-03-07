@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const path = require("path");
 const express = require("express");
 const { initializeDatabase } = require("./db");
@@ -11,6 +13,7 @@ const HF_API_KEY = process.env.HF_API_KEY || null;
 
 // Initialize Hugging Face client if API key is available
 const hf = HF_API_KEY ? new HfInference(HF_API_KEY) : null;
+console.log("HF API Key loaded:", HF_API_KEY ? "Yes (length: " + HF_API_KEY.length + ")" : "No");
 
 function parseBasicAuthHeader(authHeader) {
   if (!authHeader || !authHeader.startsWith("Basic ")) {
@@ -223,16 +226,16 @@ function buildAgentTrace({ patientName, symptoms, likelyConditions, urgency, ass
   };
 }
 
-// ML-powered symptom extraction using Bio_ClinicalBERT
+// ML-powered symptom extraction using Biomedical NER
 async function extractSymptomsWithML(text, allowedSymptoms) {
   if (!hf || !text || !text.trim()) {
     return null; // Return null to indicate ML is unavailable
   }
 
   try {
-    // Use Bio_ClinicalBERT for medical entity extraction
+    // Use d4data/biomedical-ner-all for medical entity extraction
     const result = await hf.tokenClassification({
-      model: "emilyalsentzer/Bio_ClinicalBERT",
+      model: "d4data/biomedical-ner-all",
       inputs: text
     });
 
@@ -264,6 +267,7 @@ async function extractSymptomsWithML(text, allowedSymptoms) {
     return Array.from(extractedEntities);
   } catch (error) {
     console.error("ML extraction failed:", error.message);
+    console.error("Full error:", error);
     return null; // Fall back to rule-based
   }
 }
@@ -362,7 +366,7 @@ app.post("/api/extract", async (req, res) => {
     const mlSymptoms = await extractSymptomsWithML(text, allowedSymptoms);
     if (mlSymptoms && mlSymptoms.length > 0) {
       extractedSymptoms = mlSymptoms;
-      method = "ML (Bio_ClinicalBERT)";
+      method = "ML (Biomedical NER)";
     }
   }
   

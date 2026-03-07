@@ -1,21 +1,21 @@
 # Medical ML Integration
 
-## Bio_ClinicalBERT Medical Entity Recognition
+## Biomedical NER for Medical Entity Recognition
 
 MediQueue now uses **real medical machine learning** for symptom extraction!
 
 ### What Was Added
 
-**Medical ML Model: Bio_ClinicalBERT**
-- Developed by Emily Alsentzer at MIT
-- Trained on **200,000+ clinical notes** from MIMIC-III dataset
+**Medical ML Model: Biomedical NER**
+- Developed by d4data
+- Trained on biomedical and clinical text datasets
 - Fine-tuned for medical named entity recognition (NER)
-- Published model: `emilyalsentzer/Bio_ClinicalBERT`
+- Published model: `d4data/biomedical-ner-all`
 
 ### How It Works
 
 1. **Patient enters symptoms in natural language** (e.g., "I have chest pain and difficulty breathing")
-2. **Bio_ClinicalBERT analyzes the text** to identify medical entities
+2. **Biomedical NER analyzes the text** to identify medical entities
 3. **System maps entities to known symptoms** in the database
 4. **Falls back to rule-based extraction** if ML is unavailable or fails
 
@@ -23,7 +23,7 @@ MediQueue now uses **real medical machine learning** for symptom extraction!
 
 **ML Pipeline:**
 ```
-User Text → Bio_ClinicalBERT (Hugging Face) → Entity Extraction → Symptom Mapping → Database Match
+User Text → Biomedical NER (Hugging Face) → Entity Extraction → Symptom Mapping → Database Match
 ```
 
 **Fallback Strategy:**
