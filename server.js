@@ -49,6 +49,34 @@ const doctorBySpecialty = {
   "Internal Medicine": "Dr. Li",
 };
 
+const symptomLexicon = {
+  fever: "Fever",
+  "high fever": "High Fever",
+  cough: "Cough",
+  "sore throat": "Sore Throat",
+  chills: "Chills",
+  sweating: "Sweating",
+  headache: "Headache",
+  "severe headache": "Severe Headache",
+  dizziness: "Dizziness",
+  fatigue: "Fatigue",
+  "shortness of breath": "Shortness of Breath",
+  breathless: "Shortness of Breath",
+  "chest pain": "Chest Pain",
+  palpitations: "Palpitations",
+  vomiting: "Vomiting",
+  nausea: "Nausea/Vomiting",
+  diarrhea: "Diarrhea",
+  "watery diarrhea": "Watery Diarrhea",
+  "abdominal pain": "Abdominal Pain",
+  "abdominal cramps": "Abdominal Cramps",
+  dehydration: "Dehydration",
+  "weight loss": "Weight Loss",
+  "night sweats": "Night Sweats",
+  "joint pain": "Joint Pain",
+  "muscle pain": "Muscle Pain",
+};
+
 function normalizeSymptoms(rawSymptoms) {
   const asArray = Array.isArray(rawSymptoms)
     ? rawSymptoms
@@ -91,14 +119,141 @@ async function getDiseaseCatalog(db) {
 function computeUrgency(likelyConditions, symptoms) {
   const topCondition = likelyConditions[0];
   const symptomCount = symptoms.length;
+  const topConfidence = topCondition?.confidence || 0;
+  const matchedSignals = topCondition?.matchedSymptoms?.length || 0;
+  const redFlagBoost = topCondition?.redFlag ? 1 : 0;
 
-  if (topCondition?.redFlag && symptomCount >= 2) {
-    return { score: 5, label: "Urgent", className: "priority-high" };
-  }
-  if (symptomCount >= 3 || (topCondition?.confidence || 0) >= 50) {
-    return { score: 3, label: "Priority", className: "priority-medium" };
-  }
+  const weightedScore =
+    1 +
+    symptomCount * 0.45 +
+    matchedSignals * 0.55 +
+    topConfidence * 0.018 +
+    redFlagBoost * 0.8;
+
+  const score = Math.max(1, Math.min(5, Math.round(weightedScore)));
+
+  if (score >= 5) return { score: 5, label: "Urgent", className: "priority-high" };
+  if (score === 4) return { score: 4, label: "High Priority", className: "priority-high" };
+  if (score === 3) return { score: 3, label: "Priority", className: "priority-medium" };
+  if (score === 2) return { score: 2, label: "Moderate", className: "priority-medium" };
   return { score: 1, label: "Standard", className: "priority-low" };
+}
+
+function getConfidence(likelyConditions, symptomCount) {
+  const topConfidence = likelyConditions[0]?.confidence || 0;
+  const signalStrength = Math.min(100, symptomCount * 15);
+  return Math.round(topConfidence * 0.7 + signalStrength * 0.3);
+}
+
+function shouldEscalate(urgency, confidence, symptoms, likelyConditions) {
+  if (urgency.score >= 5) return true;
+  if (confidence < 35) return true;
+  if (likelyConditions.length === 0) return true;
+  const redFlagDetected = likelyConditions.some((entry) => entry.redFlag && entry.matchedSymptoms.length >= 2);
+  if (redFlagDetected) return true;
+  return symptoms.length >= 5;
+}
+
+function buildExplanation({ symptoms, likelyConditions, urgency, assignment, confidence, escalationRequired }) {
+  const topCondition = likelyConditions[0]?.disease || "No dominant condition";
+  const matched = likelyConditions[0]?.matchedSymptoms || [];
+
+  return {
+    summary: `Urgency is ${urgency.label} (${urgency.score}/5) with ${confidence}% confidence; routed to ${assignment.doctor}.`,
+    matchedSignals: matched,
+    topCondition,
+    rationale: [
+      `Selected symptoms: ${symptoms.join(", ") || "none"}`,
+      `Top matched condition: ${topCondition}`,
+      `Assigned specialty: ${assignment.specialty}`,
+      escalationRequired
+        ? "Escalation triggered: clinician review recommended before final action."
+        : "No escalation trigger detected.",
+    ],
+  };
+}
+
+function buildAgentTrace({ patientName, symptoms, likelyConditions, urgency, assignment, confidence, escalationRequired }) {
+  const topCondition = likelyConditions[0]?.disease || "No dominant condition";
+  const matched = likelyConditions[0]?.matchedSymptoms || [];
+  const plannerSignals = symptoms.length
+    ? `Received ${symptoms.length} normalized symptoms: ${symptoms.join(", ")}.`
+    : "No symptoms provided.";
+
+  return {
+    version: "1.0",
+    generatedAt: new Date().toISOString(),
+    patientName,
+    steps: [
+      {
+        stage: "Planner",
+        decision: "Created clinical prioritization task from intake payload.",
+        evidence: plannerSignals,
+      },
+      {
+        stage: "Extractor",
+        decision: `Mapped symptoms to disease graph and found ${likelyConditions.length} candidate conditions.`,
+        evidence: matched.length
+          ? `Top overlap: ${matched.join(", ")}`
+          : "No strong overlap signals from known disease patterns.",
+      },
+      {
+        stage: "Reasoner",
+        decision: `Top condition: ${topCondition}; urgency scored ${urgency.score}/5 (${urgency.label}).`,
+        evidence: `Model confidence estimated at ${confidence}%.`,
+      },
+      {
+        stage: "Allocator",
+        decision: `Assigned ${assignment.doctor} (${assignment.specialty}) based on top specialty fit.`,
+        evidence: `Specialty route resolved from ranked condition: ${assignment.specialty}.`,
+      },
+      {
+        stage: "Guardrail",
+        decision: escalationRequired ? "Escalation required." : "Escalation not required.",
+        evidence: escalationRequired
+          ? "Trigger criteria met (high urgency, low confidence, red-flag match, or broad uncertainty)."
+          : "No safety trigger threshold reached.",
+      },
+    ],
+  };
+}
+
+function extractSymptomsFromText(text, allowedSymptoms) {
+  const normalized = String(text || "").toLowerCase();
+  if (!normalized.trim()) return [];
+
+  const found = new Set();
+  for (const [phrase, canonical] of Object.entries(symptomLexicon)) {
+    if (normalized.includes(phrase.toLowerCase())) {
+      found.add(canonical);
+    }
+  }
+
+  return [...found].filter((symptom) => allowedSymptoms.has(symptom));
+}
+
+function getResourceAwareQueue(rows) {
+  const doctorLoad = rows.reduce((acc, row) => {
+    const key = row.assigned_doctor || "Unassigned";
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+
+  const enriched = rows.map((row) => {
+    const waitMinutes = Math.max(0, Math.round((Date.now() - new Date(row.created_at).getTime()) / 60000));
+    const load = doctorLoad[row.assigned_doctor] || 0;
+    const priorityIndex = row.urgency_score * 100 + waitMinutes * 0.6 - load * 4;
+
+    return {
+      ...row,
+      waitMinutes,
+      doctorLoad: load,
+      priorityIndex,
+    };
+  });
+
+  enriched.sort((a, b) => b.priorityIndex - a.priorityIndex || b.urgency_score - a.urgency_score || a.id - b.id);
+  return enriched;
 }
 
 function rankConditions(diseaseRows, selectedSymptoms) {
@@ -141,6 +296,26 @@ app.get("/api/symptoms", async (req, res) => {
   const db = await initializeDatabase();
   const rows = await db.all("SELECT DISTINCT symptom FROM disease_symptoms ORDER BY symptom ASC");
   res.json(rows.map((row) => row.symptom));
+});
+
+app.post("/api/extract", async (req, res) => {
+  const db = await initializeDatabase();
+  const text = String(req.body.text || "");
+  const rows = await db.all("SELECT DISTINCT symptom FROM disease_symptoms");
+  const allowedSymptoms = new Set(rows.map((row) => row.symptom));
+  const extractedSymptoms = extractSymptomsFromText(text, allowedSymptoms);
+
+  res.json({
+    symptoms: extractedSymptoms,
+    confidence: extractedSymptoms.length >= 3 ? 80 : extractedSymptoms.length >= 1 ? 55 : 20,
+    message: extractedSymptoms.length ? "Symptoms extracted from free text." : "No symptoms recognized from text.",
+  });
+});
+
+app.get("/api/diseases", async (req, res) => {
+  const db = await initializeDatabase();
+  const catalog = await getDiseaseCatalog(db);
+  res.json(catalog);
 });
 
 app.get("/api/admin/diseases", async (req, res) => {
@@ -241,7 +416,7 @@ app.post("/api/triage", async (req, res) => {
     : [];
 
   if (symptoms.length === 0) {
-    return res.status(400).json({ message: "At least one symptom is required." });
+    return res.status(400).json({ success: false, message: "At least one symptom is required." });
   }
 
   const diseaseRows = await db.all(
@@ -252,11 +427,34 @@ app.post("/api/triage", async (req, res) => {
 
   const likelyConditions = rankConditions(diseaseRows, symptoms);
   const urgency = computeUrgency(likelyConditions, symptoms);
+  const confidence = getConfidence(likelyConditions, symptoms.length);
 
   const topSpecialty = likelyConditions[0]?.specialty || "Internal Medicine";
   const assignedDoctor = doctorBySpecialty[topSpecialty] || "Dr. Li";
+  const assignment = {
+    doctor: assignedDoctor,
+    specialty: topSpecialty,
+  };
+  const escalationRequired = shouldEscalate(urgency, confidence, symptoms, likelyConditions);
+  const explanation = buildExplanation({
+    symptoms,
+    likelyConditions,
+    urgency,
+    assignment,
+    confidence,
+    escalationRequired,
+  });
+  const agentTrace = buildAgentTrace({
+    patientName,
+    symptoms,
+    likelyConditions,
+    urgency,
+    assignment,
+    confidence,
+    escalationRequired,
+  });
 
-  await db.run(
+  const insertedLog = await db.run(
     `INSERT INTO triage_logs (
       patient_name,
       selected_symptoms,
@@ -277,16 +475,59 @@ app.post("/api/triage", async (req, res) => {
     ]
   );
 
+  await db.run(
+    `INSERT INTO ai_decisions (log_id, confidence, escalation_required, trace_payload)
+     VALUES (?, ?, ?, ?)`,
+    [insertedLog.lastID, confidence, escalationRequired ? 1 : 0, JSON.stringify(agentTrace)]
+  );
+
   res.json({
+    success: true,
+    logId: insertedLog.lastID,
     patientName,
     symptoms,
     urgency,
-    assignment: {
-      doctor: assignedDoctor,
-      specialty: topSpecialty,
-    },
+    assignment,
     likelyConditions,
-    disclaimer: "Triage support only. Not a confirmed medical diagnosis.",
+    confidence,
+    escalationRequired,
+    explanation,
+    agentTrace,
+    disclaimer: "Urgency Evaluation support only. Not a confirmed medical diagnosis.",
+  });
+});
+
+app.get("/api/trace/:logId", async (req, res) => {
+  const db = await initializeDatabase();
+  const logId = Number(req.params.logId);
+
+  if (!Number.isInteger(logId) || logId <= 0) {
+    return res.status(400).json({ message: "Invalid log id." });
+  }
+
+  const row = await db.get(
+    `SELECT log_id, confidence, escalation_required, trace_payload, created_at
+     FROM ai_decisions
+     WHERE log_id = ?`,
+    [logId]
+  );
+
+  if (!row) {
+    return res.status(404).json({ message: "Trace not found for this case." });
+  }
+
+  const tracePayload = JSON.parse(row.trace_payload);
+
+  res.json({
+    logId: row.log_id,
+    confidence: row.confidence,
+    escalationRequired: row.escalation_required === 1,
+    steps: tracePayload.steps.map(step => ({
+      agent: step.stage,
+      action: step.decision,
+      output: step.evidence,
+    })),
+    createdAt: row.created_at,
   });
 });
 
@@ -297,20 +538,33 @@ app.get("/api/logs", async (req, res) => {
             assigned_doctor, assigned_specialty, likely_conditions, created_at
      FROM triage_logs
      ORDER BY id DESC
-     LIMIT 20`
+     LIMIT 50`
   );
 
-  const parsed = rows.map((row) => ({
-    id: row.id,
-    patientName: row.patient_name,
-    selectedSymptoms: JSON.parse(row.selected_symptoms),
-    urgencyLabel: row.urgency_label,
-    urgencyScore: row.urgency_score,
-    assignedDoctor: row.assigned_doctor,
-    assignedSpecialty: row.assigned_specialty,
-    likelyConditions: JSON.parse(row.likely_conditions),
-    createdAt: row.created_at,
-  }));
+  const parsed = rows.map((row) => {
+    const likelyConditions = JSON.parse(row.likely_conditions);
+    const symptoms = JSON.parse(row.selected_symptoms);
+
+    // Convert urgency_score to priority string
+    let priority = 'low';
+    if (row.urgency_score >= 4) priority = 'high';
+    else if (row.urgency_score === 3) priority = 'medium';
+
+    return {
+      id: row.id,
+      patientName: row.patient_name,
+      symptoms: symptoms.join(", "),
+      priority: priority,
+      urgencyLabel: row.urgency_label,
+      urgencyScore: row.urgency_score,
+      doctor: row.assigned_doctor,
+      specialty: row.assigned_specialty,
+      diagnosis: likelyConditions.map(c => `${c.disease} (${c.confidence}%)`).join("; "),
+      alert: `Please ${row.urgency_label === 'Urgent' ? 'IMMEDIATELY' : ''} proceed to ${row.assigned_specialty}`,
+      explanation: `Based on symptoms analysis, urgency is ${row.urgency_label}.`,
+      timestamp: row.created_at,
+    };
+  });
 
   res.json(parsed);
 });
@@ -321,11 +575,13 @@ app.get("/api/queue", async (req, res) => {
     `SELECT id, patient_name, selected_symptoms, urgency_label, urgency_score,
             assigned_doctor, assigned_specialty, likely_conditions, created_at
      FROM triage_logs
-     ORDER BY urgency_score DESC, datetime(created_at) ASC, id ASC
-     LIMIT 30`
+     ORDER BY datetime(created_at) ASC, id ASC
+     LIMIT 60`
   );
 
-  const queue = rows.map((row, index) => ({
+  const rankedRows = getResourceAwareQueue(rows);
+
+  const queue = rankedRows.map((row, index) => ({
     queuePosition: index + 1,
     id: row.id,
     patientName: row.patient_name,
@@ -336,13 +592,90 @@ app.get("/api/queue", async (req, res) => {
     assignedSpecialty: row.assigned_specialty,
     likelyConditions: JSON.parse(row.likely_conditions),
     createdAt: row.created_at,
+    waitMinutes: row.waitMinutes,
+    doctorLoad: row.doctorLoad,
+    priorityIndex: Math.round(row.priorityIndex),
   }));
 
   res.json(queue);
 });
 
+app.post("/api/simulate", async (req, res) => {
+  const db = await initializeDatabase();
+  const scenario = String(req.body.surge || "infectious");
+  const count = Math.max(3, Math.min(15, Number(req.body.count || 5)));
+
+  const scenarioSymptoms = {
+    critical: ["Chest Pain", "Shortness of Breath", "Dizziness"],
+    infectious: ["Fever", "Cough", "Fatigue"],
+    dehydration: ["Watery Diarrhea", "Nausea/Vomiting", "Dehydration"],
+  };
+
+  const symptoms = scenarioSymptoms[scenario] || scenarioSymptoms.infectious;
+  const diseaseRows = await db.all(
+    `SELECT d.disease, d.specialty, d.red_flag, ds.symptom
+     FROM diseases d
+     JOIN disease_symptoms ds ON ds.disease_id = d.id`
+  );
+  const likelyConditions = rankConditions(diseaseRows, symptoms);
+  const urgency = computeUrgency(likelyConditions, symptoms);
+  const confidence = getConfidence(likelyConditions, symptoms.length);
+  const topSpecialty = likelyConditions[0]?.specialty || "Internal Medicine";
+  const assignedDoctor = doctorBySpecialty[topSpecialty] || "Dr. Li";
+  const escalationRequired = shouldEscalate(urgency, confidence, symptoms, likelyConditions);
+
+  const agentTrace = buildAgentTrace({
+    patientName: 'Simulated Patient',
+    symptoms,
+    likelyConditions,
+    urgency,
+    assignment: { doctor: assignedDoctor, specialty: topSpecialty },
+    confidence,
+    escalationRequired,
+  });
+
+  // Insert simulated patients
+  for (let i = 0; i < count; i += 1) {
+    const insertedLog = await db.run(
+      `INSERT INTO triage_logs (
+        patient_name,
+        selected_symptoms,
+        urgency_label,
+        urgency_score,
+        assigned_doctor,
+        assigned_specialty,
+        likely_conditions
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        `SimPatient-${scenario}-${Date.now()}-${i}`,
+        JSON.stringify(symptoms),
+        urgency.label,
+        urgency.score,
+        assignedDoctor,
+        topSpecialty,
+        JSON.stringify(likelyConditions),
+      ]
+    );
+
+    await db.run(
+      `INSERT INTO ai_decisions (log_id, confidence, escalation_required, trace_payload)
+       VALUES (?, ?, ?, ?)`,
+      [insertedLog.lastID, confidence, escalationRequired ? 1 : 0, JSON.stringify(agentTrace)]
+    );
+  }
+
+  res.json({
+    success: true,
+    scenario,
+    count: count,
+    message: `Successfully simulated ${count} ${scenario} cases`
+  });
+});
+
+// Delete queue endpoint
 app.delete("/api/queue", async (req, res) => {
   const db = await initializeDatabase();
+  await db.run("DELETE FROM ai_decisions");
   const result = await db.run("DELETE FROM triage_logs");
 
   res.json({
@@ -351,8 +684,14 @@ app.delete("/api/queue", async (req, res) => {
   });
 });
 
+// Redirect root to home page
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "home.html"));
+});
+
+// Fallback route for any other unknown routes
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+  res.sendFile(path.join(__dirname, "home.html"));
 });
 
 initializeDatabase()

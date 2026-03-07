@@ -27,6 +27,7 @@ It includes a SQLite disease-symptom knowledge base for **clinical prioritizatio
 - Disease/symptom reference data is seeded into SQLite via `db.js`.
 - Matching engine compares selected symptoms against known disease symptom sets.
 - Output is a ranked differential suggestion with confidence percentages.
+- Each triage run now includes an Agent Trace (Planner -> Extractor -> Reasoner -> Allocator -> Guardrail) for explainability.
 - This is **not** a final diagnosis engine and should not be used for clinical decisions.
 
 ## Run locally
@@ -66,6 +67,10 @@ npm start
 - Add a new disease with specialty, red-flag toggle, and symptom list.
 - Click **Edit** on an existing disease to update it.
 - Changes are saved directly to SQLite and used immediately by prioritization logic.
+
+## Trace API
+
+- `GET /api/trace/:logId` returns the persisted agent trace for a specific triage case.
 
 ## Host for judges
 

@@ -142,6 +142,16 @@ async function initializeDatabase() {
       likely_conditions TEXT NOT NULL,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    CREATE TABLE IF NOT EXISTS ai_decisions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      log_id INTEGER NOT NULL UNIQUE,
+      confidence INTEGER NOT NULL,
+      escalation_required INTEGER NOT NULL,
+      trace_payload TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY(log_id) REFERENCES triage_logs(id)
+    );
   `);
 
   await syncSeedDiseases();

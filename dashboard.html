@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - MediQueue</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="brand">
+          <div class="brand-mark"></div>
+          <span class="brand-name">MediQueue</span>
+        </div>
+        <div class="nav-links">
+          <a href="/home.html" class="nav-link">Home</a>
+          <a href="/intake.html" class="nav-link">Patient Intake</a>
+          <a href="/dashboard.html" class="nav-link active">Dashboard</a>
+          <a href="/admin.html" class="nav-link">Admin</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="page-container">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Clinical Dashboard</h1>
+          <p class="page-subtitle">Real-time patient queue and urgency evaluation results</p>
+        </div>
+        <div class="page-actions">
+          <button id="refreshBtn" class="btn btn-danger">
+            <svg class="btn-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M3 6H15M5 6V15C5 15.5 5.5 16 6 16H12C12.5 16 13 15.5 13 15V6M7 6V4C7 3.5 7.5 3 8 3H10C10.5 3 11 3.5 11 4V6M7 9V13M11 9V13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Clear Queue
+          </button>
+          <a href="/intake.html" class="btn btn-primary">
+            <svg class="btn-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M9 3V15M3 9H15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            New Patient
+          </a>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+          <div class="summary-card summary-card-total">
+            <div class="summary-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M17 21V19C17 16.79 15.21 15 13 15H5C2.79 15 1 16.79 1 19V21M23 21V19C23 16.79 21.21 15 19 15H18M13 7C13 9.21 11.21 11 9 11C6.79 11 5 9.21 5 7C5 4.79 6.79 3 9 3C11.21 3 13 4.79 13 7ZM19 7C19 9.21 17.21 11 15 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="summary-content">
+              <div class="summary-value" id="totalCount">0</div>
+              <div class="summary-label">Total Patients</div>
+            </div>
+          </div>
+
+          <div class="summary-card summary-card-critical">
+            <div class="summary-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="summary-content">
+              <div class="summary-value" id="criticalCount">0</div>
+              <div class="summary-label">Critical Cases</div>
+            </div>
+          </div>
+
+          <div class="summary-card summary-card-medium">
+            <div class="summary-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="summary-content">
+              <div class="summary-value" id="mediumCount">0</div>
+              <div class="summary-label">Medium Priority</div>
+            </div>
+          </div>
+
+          <div class="summary-card summary-card-low">
+            <div class="summary-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M9 11L12 14L22 4M21 12V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V5C3 3.9 3.9 3 5 3H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="summary-content">
+              <div class="summary-value" id="lowCount">0</div>
+              <div class="summary-label">Low Priority</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Latest Result -->
+        <div id="latestResult" class="card latest-result-card" style="display: none;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Latest Urgency Evaluation Result</h2>
+              <p class="card-subtitle" id="latestPatientName">Patient Name</p>
+            </div>
+            <button id="viewDetailsBtn" class="btn btn-primary btn-sm">View Full Details</button>
+          </div>
+          <div class="card-body">
+            <div class="result-summary-grid">
+              <div class="result-summary-item">
+                <div class="result-summary-label">Urgency Level</div>
+                <div id="latestUrgency" class="result-summary-value">-</div>
+              </div>
+              <div class="result-summary-item">
+                <div class="result-summary-label">Assigned Doctor</div>
+                <div id="latestDoctor" class="result-summary-value">-</div>
+              </div>
+              <div class="result-summary-item">
+                <div class="result-summary-label">Top Condition</div>
+                <div id="latestCondition" class="result-summary-value">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulation Tools -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Surge Simulation</h2>
+            <p class="card-subtitle">Test system under load</p>
+          </div>
+          <div class="card-body">
+            <div class="simulate-grid">
+              <button class="simulate-btn simulate-critical" data-surge="critical">
+                <span class="simulate-icon">🚨</span>
+                <span>Critical Surge</span>
+              </button>
+              <button class="simulate-btn simulate-infectious" data-surge="infectious">
+                <span class="simulate-icon">🦠</span>
+                <span>Infectious Surge</span>
+              </button>
+              <button class="simulate-btn simulate-dehydration" data-surge="dehydration">
+                <span class="simulate-icon">💧</span>
+                <span>Dehydration Surge</span>
+              </button>
+            </div>
+            <p id="simulationText" class="simulation-status">No surge simulation active</p>
+          </div>
+        </div>
+
+        <!-- Patient Queue -->
+        <div class="card queue-card">
+          <div class="card-header">
+            <h2 class="card-title">Patient Queue</h2>
+            <p class="card-subtitle">Ordered by urgency and timestamp</p>
+          </div>
+          <div class="card-body">
+            <div id="queueContainer" class="queue-container">
+              <div class="empty-state">
+                <svg class="empty-icon" width="48" height="48" viewBox="0 0 48 48" fill="none">
+                  <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="2"/>
+                  <path d="M24 16V24M24 32H24.02" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <p>No patients in queue</p>
+                <a href="/intake.html" class="btn btn-secondary btn-sm">Add First Patient</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Result Details Modal -->
+    <div id="resultModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="resultModalTitle">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="resultModalTitle" class="modal-title">Urgency Evaluation Result Details</h2>
+          <button id="closeModalBtn" class="modal-close" type="button">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" id="modalBody">
+          <div class="modal-section">
+            <h3 class="modal-section-title">Patient Information</h3>
+            <div id="modalPatientInfo"></div>
+          </div>
+          <div class="modal-section">
+            <h3 class="modal-section-title">Assessment Results</h3>
+            <div id="modalAssessment"></div>
+          </div>
+          <div class="modal-section">
+            <h3 class="modal-section-title">Clinical Suggestions</h3>
+            <div id="modalSuggestions"></div>
+          </div>
+          <div class="modal-section">
+            <h3 class="modal-section-title">Agent Trace</h3>
+            <div id="modalTrace"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="closeModalFooterBtn" class="btn btn-secondary">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+  </body>
+</html>

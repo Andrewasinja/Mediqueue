@@ -3,52 +3,144 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Disease Knowledge Base Admin</title>
+    <title>Knowledge Base Admin - MediQueue</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header class="hero">
-      <div class="container">
-        <p class="eyebrow">Admin Console</p>
-        <h1>Disease & Symptom Knowledge Base</h1>
-        <p class="subtitle">Add or edit diseases and symptom mappings used by triage logic.</p>
-        <p><a class="btn" href="/">Back to Prioritization Dashboard</a></p>
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="brand">
+          <div class="brand-mark"></div>
+          <span class="brand-name">MediQueue</span>
+        </div>
+        <div class="nav-links">
+          <a href="/home.html" class="nav-link">Home</a>
+          <a href="/intake.html" class="nav-link">Patient Intake</a>
+          <a href="/dashboard.html" class="nav-link">Dashboard</a>
+          <a href="/admin.html" class="nav-link active">Admin</a>
+        </div>
       </div>
-    </header>
+    </nav>
 
-    <main class="container layout">
-      <section class="panel">
-        <h2>Add / Edit Disease</h2>
-        <form id="diseaseForm" class="form-grid">
-          <input id="diseaseId" type="hidden" />
-          <label>
-            Disease Name
-            <input id="diseaseName" type="text" placeholder="e.g. Viral Bronchitis" required />
-          </label>
-          <label>
-            Specialty
-            <input id="specialty" type="text" placeholder="e.g. Pulmonology" required />
-          </label>
-          <label class="check-item">
-            <input id="redFlag" type="checkbox" />
-            Red Flag Condition
-          </label>
-          <label>
-            Symptoms (comma separated)
-            <input id="symptoms" type="text" placeholder="e.g. Cough, Fever, Fatigue" required />
-          </label>
-          <div class="actions">
-            <button type="submit" class="btn primary" id="saveBtn">Save Disease</button>
-            <button type="button" class="btn" id="clearBtn">Clear</button>
+    <main class="page-container">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Knowledge Base Management</h1>
+          <p class="page-subtitle">Manage disease-symptom mappings for clinical prioritization</p>
+        </div>
+        <div class="page-actions">
+          <span class="status-badge status-badge-admin">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M7 1L9 5L13 6L10 9L11 13L7 11L3 13L4 9L1 6L5 5L7 1Z" fill="currentColor"/>
+            </svg>
+            Admin Access
+          </span>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Add / Edit Disease</h2>
+            <p class="card-subtitle">Configure disease entries with symptoms and specialty</p>
           </div>
-        </form>
-        <p id="adminMessage" class="muted"></p>
-      </section>
+          <div class="card-body">
+            <form id="diseaseForm">
+              <input id="diseaseId" type="hidden" />
+              
+              <div class="form-group">
+                <label for="diseaseName" class="form-label">
+                  <svg class="label-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M8 5V8M8 11H8.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  Disease Name
+                </label>
+                <input 
+                  id="diseaseName" 
+                  type="text" 
+                  class="form-input" 
+                  placeholder="e.g., Viral Bronchitis" 
+                  required 
+                />
+              </div>
 
-      <section class="panel">
-        <h2>Current Disease Catalog</h2>
-        <div id="catalogContainer" class="catalog-list">Loading catalog...</div>
-      </section>
+              <div class="form-group">
+                <label for="specialty" class="form-label">
+                  <svg class="label-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M8 1L10 5L14 6L11 9L12 13L8 11L4 13L5 9L2 6L6 5L8 1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                  </svg>
+                  Medical Specialty
+                </label>
+                <input 
+                  id="specialty" 
+                  type="text" 
+                  class="form-input" 
+                  placeholder="e.g., Pulmonology" 
+                  required 
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input id="redFlag" type="checkbox" class="form-checkbox" />
+                  <span class="checkbox-text">
+                    <strong>Red Flag Condition</strong>
+                    <span class="checkbox-desc">Requires immediate attention</span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label for="symptoms" class="form-label">
+                  <svg class="label-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M2 4H14M2 8H14M2 12H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  Associated Symptoms
+                </label>
+                <input 
+                  id="symptoms" 
+                  type="text" 
+                  class="form-input" 
+                  placeholder="Comma-separated: Cough, Fever, Fatigue" 
+                  required 
+                />
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveBtn">
+                  <svg class="btn-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <path d="M13 2H4C3 2 2 3 2 4V14C2 15 3 16 4 16H14C15 16 16 15 16 14V5L13 2ZM12 14H6V12H12V14ZM12 9H6V4H12V9Z" fill="currentColor"/>
+                  </svg>
+                  Save Disease
+                </button>
+                <button type="button" class="btn btn-secondary" id="clearBtn">
+                  <svg class="btn-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <path d="M14 4L4 14M4 4L14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  Clear Form
+                </button>
+              </div>
+            </form>
+            <div id="adminMessage" class="message-box"></div>
+          </div>
+        </div>
+
+        <div class="card catalog-card">
+          <div class="card-header">
+            <h2 class="card-title">Disease Catalog</h2>
+            <p class="card-subtitle">Currently configured conditions</p>
+          </div>
+          <div class="card-body">
+            <div id="catalogContainer" class="catalog-container">
+              <div class="loading-state">
+                <div class="spinner"></div>
+                Loading catalog...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </main>
 
     <script src="admin.js"></script>
