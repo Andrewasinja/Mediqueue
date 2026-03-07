@@ -1,11 +1,16 @@
 const path = require("path");
 const express = require("express");
 const { initializeDatabase } = require("./db");
+const { HfInference } = require("@huggingface/inference");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
+const HF_API_KEY = process.env.HF_API_KEY || null;
+
+// Initialize Hugging Face client if API key is available
+const hf = HF_API_KEY ? new HfInference(HF_API_KEY) : null;
 
 function parseBasicAuthHeader(authHeader) {
   if (!authHeader || !authHeader.startsWith("Basic ")) {
@@ -218,6 +223,51 @@ function buildAgentTrace({ patientName, symptoms, likelyConditions, urgency, ass
   };
 }
 
+// ML-powered symptom extraction using Bio_ClinicalBERT
+async function extractSymptomsWithML(text, allowedSymptoms) {
+  if (!hf || !text || !text.trim()) {
+    return null; // Return null to indicate ML is unavailable
+  }
+
+  try {
+    // Use Bio_ClinicalBERT for medical entity extraction
+    const result = await hf.tokenClassification({
+      model: "emilyalsentzer/Bio_ClinicalBERT",
+      inputs: text
+    });
+
+    // Extract medical entities and map them to our symptom database
+    const extractedEntities = new Set();
+    
+    for (const entity of result) {
+      const entityText = entity.word.replace(/##/g, '').toLowerCase().trim();
+      
+      // Check if the entity matches any allowed symptom
+      for (const symptom of allowedSymptoms) {
+        if (entityText.includes(symptom.toLowerCase()) || 
+            symptom.toLowerCase().includes(entityText)) {
+          extractedEntities.add(symptom);
+        }
+      }
+      
+      // Also check symptom lexicon for synonyms
+      for (const [phrase, canonical] of Object.entries(symptomLexicon)) {
+        if (entityText.includes(phrase.toLowerCase()) || 
+            phrase.toLowerCase().includes(entityText)) {
+          if (allowedSymptoms.has(canonical)) {
+            extractedEntities.add(canonical);
+          }
+        }
+      }
+    }
+
+    return Array.from(extractedEntities);
+  } catch (error) {
+    console.error("ML extraction failed:", error.message);
+    return null; // Fall back to rule-based
+  }
+}
+
 function extractSymptomsFromText(text, allowedSymptoms) {
   const normalized = String(text || "").toLowerCase();
   if (!normalized.trim()) return [];
@@ -303,12 +353,32 @@ app.post("/api/extract", async (req, res) => {
   const text = String(req.body.text || "");
   const rows = await db.all("SELECT DISTINCT symptom FROM disease_symptoms");
   const allowedSymptoms = new Set(rows.map((row) => row.symptom));
-  const extractedSymptoms = extractSymptomsFromText(text, allowedSymptoms);
+
+  let extractedSymptoms = [];
+  let method = "rule-based";
+  
+  // Try ML extraction first if HF API key is available
+  if (hf) {
+    const mlSymptoms = await extractSymptomsWithML(text, allowedSymptoms);
+    if (mlSymptoms && mlSymptoms.length > 0) {
+      extractedSymptoms = mlSymptoms;
+      method = "ML (Bio_ClinicalBERT)";
+    }
+  }
+  
+  // Fall back to rule-based if ML didn't work or found nothing
+  if (extractedSymptoms.length === 0) {
+    extractedSymptoms = extractSymptomsFromText(text, allowedSymptoms);
+    method = "rule-based";
+  }
 
   res.json({
     symptoms: extractedSymptoms,
     confidence: extractedSymptoms.length >= 3 ? 80 : extractedSymptoms.length >= 1 ? 55 : 20,
-    message: extractedSymptoms.length ? "Symptoms extracted from free text." : "No symptoms recognized from text.",
+    message: extractedSymptoms.length 
+      ? `Symptoms extracted using ${method} extraction.` 
+      : "No symptoms recognized from text.",
+    method: method, // Include method in response for transparency
   });
 });
 
