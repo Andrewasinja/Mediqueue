@@ -5,7 +5,8 @@
   "description": "Judge demo with SQLite-backed triage workflow",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build": "npm rebuild sqlite3"
   },
   "dependencies": {
     "express": "^4.21.2",
