@@ -4,20 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Knowledge Base Admin - MediQueue</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
   </head>
-  <body>
+  <body data-auth-roles="admin" data-active-nav="admin">
     <nav class="navbar">
       <div class="nav-container">
-        <div class="brand">
+        <a href="/" class="brand brand-link">
           <div class="brand-mark"></div>
           <span class="brand-name">MediQueue</span>
-        </div>
-        <div class="nav-links">
-          <a href="/home.html" class="nav-link">Home</a>
-          <a href="/intake.html" class="nav-link">Patient Intake</a>
-          <a href="/dashboard.html" class="nav-link">Dashboard</a>
-          <a href="/admin.html" class="nav-link active">Admin</a>
+        </a>
+        <div class="nav-links-wrap">
+          <div id="app-nav" class="nav-links"></div>
+          <div id="app-user-menu" class="nav-user-menu"></div>
         </div>
       </div>
     </nav>
@@ -25,8 +27,8 @@
     <main class="page-container">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Knowledge Base Management</h1>
-          <p class="page-subtitle">Manage disease-symptom mappings for clinical prioritization</p>
+          <h1 class="page-title">Administration</h1>
+          <p class="page-subtitle">Manage the clinical knowledge base and system users</p>
         </div>
         <div class="page-actions">
           <span class="status-badge status-badge-admin">
@@ -38,6 +40,22 @@
         </div>
       </div>
 
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab active" data-tab="kb" role="tab" aria-selected="true">
+          Knowledge Base
+        </button>
+        <button type="button" class="admin-tab" data-tab="users" role="tab" aria-selected="false">
+          Users
+        </button>
+        <button type="button" class="admin-tab" data-tab="clinics" role="tab" aria-selected="false">
+          Clinics
+        </button>
+        <button type="button" class="admin-tab" data-tab="inventory" role="tab" aria-selected="false">
+          Inventory
+        </button>
+      </div>
+
+      <section id="tab-kb" class="admin-tab-panel active" role="tabpanel">
       <div class="admin-grid">
         <div class="card">
           <div class="card-header">
@@ -141,8 +159,209 @@
           </div>
         </div>
       </div>
+      </section>
+
+      <section id="tab-users" class="admin-tab-panel" role="tabpanel" hidden>
+      <div class="admin-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="userFormTitle">Add User</h2>
+            <p class="card-subtitle">Create or update a staff account</p>
+          </div>
+          <div class="card-body">
+            <form id="userForm">
+              <input id="userId" type="hidden" />
+
+              <div class="form-group">
+                <label for="userName" class="form-label">Full Name</label>
+                <input id="userName" type="text" class="form-input" placeholder="e.g., Dr. Jane Doe" required />
+              </div>
+
+              <div class="form-group">
+                <label for="userEmail" class="form-label">Email</label>
+                <input id="userEmail" type="email" class="form-input" placeholder="name@facility.org" required />
+              </div>
+
+              <div class="form-group">
+                <label for="userRole" class="form-label">Role</label>
+                <select id="userRole" class="form-input" required>
+                  <option value="clinician">Clinician</option>
+                  <option value="dho">District Health Officer</option>
+                  <option value="admin">Administrator</option>
+                </select>
+              </div>
+
+              <div class="form-group" id="clinicField">
+                <label for="userClinic" class="form-label">Clinic</label>
+                <input id="userClinic" type="text" class="form-input" placeholder="e.g., Kiwenda HC III" />
+              </div>
+
+              <div class="form-group" id="districtField" hidden>
+                <label for="userDistrict" class="form-label">District</label>
+                <input id="userDistrict" type="text" class="form-input" placeholder="e.g., Wakiso" />
+              </div>
+
+              <div class="form-group">
+                <label for="userPassword" class="form-label">Password</label>
+                <input id="userPassword" type="password" class="form-input" placeholder="At least 8 characters" autocomplete="new-password" />
+                <p class="form-hint" id="passwordHint">Required for new users.</p>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveUserBtn">Save User</button>
+                <button type="button" class="btn btn-secondary" id="clearUserBtn">Clear Form</button>
+              </div>
+            </form>
+            <div id="userMessage" class="message-box"></div>
+          </div>
+        </div>
+
+        <div class="card catalog-card">
+          <div class="card-header">
+            <h2 class="card-title">User Directory</h2>
+            <p class="card-subtitle">All registered staff accounts</p>
+          </div>
+          <div class="card-body">
+            <div id="usersContainer" class="users-container">
+              <div class="loading-state">
+                <div class="spinner"></div>
+                Loading users...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </section>
+
+      <section id="tab-clinics" class="admin-tab-panel" role="tabpanel" hidden>
+      <div class="admin-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="clinicFormTitle">Add Clinic</h2>
+            <p class="card-subtitle">Health facilities shown on the DHO sector map</p>
+          </div>
+          <div class="card-body">
+            <form id="clinicForm">
+              <input id="clinicId" type="hidden" />
+
+              <div class="form-group">
+                <label for="clinicName" class="form-label">Clinic Name</label>
+                <input id="clinicName" type="text" class="form-input" placeholder="e.g., Kiwenda HC III" required />
+              </div>
+
+              <div class="form-group">
+                <label for="clinicDistrict" class="form-label">District</label>
+                <input id="clinicDistrict" type="text" class="form-input" placeholder="e.g., Wakiso" required />
+              </div>
+
+              <div class="form-group">
+                <label for="clinicType" class="form-label">Facility Type</label>
+                <input id="clinicType" type="text" class="form-input" placeholder="e.g., HC III" required />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="clinicLat" class="form-label">Latitude</label>
+                  <input id="clinicLat" type="number" step="any" class="form-input" placeholder="0.4124" required />
+                </div>
+                <div class="form-group">
+                  <label for="clinicLng" class="form-label">Longitude</label>
+                  <input id="clinicLng" type="number" step="any" class="form-input" placeholder="32.6781" required />
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveClinicBtn">Save Clinic</button>
+                <button type="button" class="btn btn-secondary" id="clearClinicBtn">Clear Form</button>
+              </div>
+            </form>
+            <div id="clinicMessage" class="message-box"></div>
+          </div>
+        </div>
+
+        <div class="card catalog-card">
+          <div class="card-header">
+            <h2 class="card-title">Facility Directory</h2>
+            <p class="card-subtitle">Clinics plotted on the DHO map</p>
+          </div>
+          <div class="card-body">
+            <div id="clinicsContainer" class="users-container">
+              <div class="loading-state">
+                <div class="spinner"></div>
+                Loading clinics...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </section>
+
+      <section id="tab-inventory" class="admin-tab-panel" role="tabpanel" hidden>
+      <div class="admin-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Medicines</h2>
+            <p class="card-subtitle">Catalog available for clinic stock</p>
+          </div>
+          <div class="card-body">
+            <form id="medicineForm">
+              <div class="form-group">
+                <label for="medicineName" class="form-label">Medicine Name</label>
+                <input id="medicineName" type="text" class="form-input" placeholder="e.g., Coartem" required />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="medicineCategory" class="form-label">Category</label>
+                  <input id="medicineCategory" type="text" class="form-input" placeholder="e.g., Antimalarial" />
+                </div>
+                <div class="form-group">
+                  <label for="medicineDose" class="form-label">Standard Dose</label>
+                  <input id="medicineDose" type="number" min="1" step="1" class="form-input" placeholder="10" required />
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveMedicineBtn">Add Medicine</button>
+              </div>
+            </form>
+            <div id="medicineMessage" class="message-box"></div>
+
+            <div id="medicinesContainer" class="medicines-container">
+              <div class="loading-state">
+                <div class="spinner"></div>
+                Loading medicines...
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card catalog-card">
+          <div class="card-header">
+            <h2 class="card-title">Clinic Stock Levels</h2>
+            <p class="card-subtitle">Set quantities that drive the DHO traffic light</p>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label for="stockClinicSelect" class="form-label">Clinic</label>
+              <select id="stockClinicSelect" class="form-input"></select>
+            </div>
+
+            <div id="stockEditor" class="stock-editor">
+              <p class="stock-hint">Select a clinic to edit its stock levels.</p>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary" id="saveStockBtn" disabled>Save Stock Levels</button>
+            </div>
+            <div id="stockMessage" class="message-box"></div>
+          </div>
+        </div>
+      </div>
+      </section>
     </main>
 
+    <script src="auth.js"></script>
     <script src="admin.js"></script>
   </body>
 </html>

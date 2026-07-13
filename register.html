@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Account - MediQueue</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body class="login-page landing-page">
+    <div class="landing-frame">
+      <div class="landing-shell auth-shell">
+        <header class="landing-topbar">
+          <a href="/" class="brand brand-link">
+            <div class="brand-mark"></div>
+            <span class="brand-name">MediQueue</span>
+          </a>
+        </header>
+
+        <main class="auth-layout">
+          <section class="auth-side">
+            <h1 class="auth-side-title">
+              Join Your
+              <span class="gradient-text">Health Facility</span>
+            </h1>
+            <p class="auth-side-copy">
+              Create an account to start intake, triage, and clinic coordination
+              with MediQueue’s soft, focused clinical workspace.
+            </p>
+          </section>
+
+          <section class="auth-panel">
+            <div class="login-card">
+              <header class="login-brand">
+                <h1 class="login-title">Sign Up</h1>
+                <p class="login-subtitle">Create your MediQueue account</p>
+              </header>
+
+              <div id="register-error" class="login-error" role="alert" hidden></div>
+
+              <a id="google-register-btn" class="btn-google" href="/api/auth/google" hidden>
+                <svg class="btn-google-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92a8.78 8.78 0 0 0 2.68-6.62Z" fill="#4285F4"/>
+                  <path d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.83.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.33A9 9 0 0 0 9 18Z" fill="#34A853"/>
+                  <path d="M3.97 10.71A5.41 5.41 0 0 1 3.68 9c0-.59.1-1.17.29-1.71V4.96H.96A9 9 0 0 0 0 9c0 1.45.35 2.82.96 4.04l3.01-2.33Z" fill="#FBBC05"/>
+                  <path d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.96l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58Z" fill="#EA4335"/>
+                </svg>
+                Sign Up with Google
+              </a>
+
+              <div id="register-divider" class="auth-divider" hidden>
+                <span>or</span>
+              </div>
+
+              <form id="register-form" class="login-form" novalidate>
+                <div class="login-field">
+                  <label for="register-name" class="login-label">Full name</label>
+                  <input
+                    id="register-name"
+                    type="text"
+                    class="login-input"
+                    placeholder="Dr. Jane Namukasa"
+                    autocomplete="name"
+                    required
+                  />
+                </div>
+
+                <div class="login-field">
+                  <label for="register-email" class="login-label">Email</label>
+                  <input
+                    id="register-email"
+                    type="email"
+                    class="login-input"
+                    placeholder="name@healthcenter.ug"
+                    autocomplete="email"
+                    required
+                  />
+                </div>
+
+                <div class="login-field">
+                  <label for="register-role" class="login-label">Role</label>
+                  <select id="register-role" class="login-input login-select" required>
+                    <option value="clinician">Clinician</option>
+                    <option value="dho">District Health Officer</option>
+                  </select>
+                </div>
+
+                <div class="login-field" id="register-clinic-field">
+                  <label for="register-clinic" class="login-label">Health facility</label>
+                  <input
+                    id="register-clinic"
+                    type="text"
+                    class="login-input"
+                    placeholder="e.g. Kiwenda HC III"
+                    autocomplete="organization"
+                  />
+                </div>
+
+                <div class="login-field" id="register-district-field" hidden>
+                  <label for="register-district" class="login-label">District</label>
+                  <input
+                    id="register-district"
+                    type="text"
+                    class="login-input"
+                    placeholder="e.g. Wakiso"
+                  />
+                </div>
+
+                <div class="login-field">
+                  <label for="register-password" class="login-label">Password</label>
+                  <input
+                    id="register-password"
+                    type="password"
+                    class="login-input"
+                    placeholder="At least 8 characters"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                  />
+                  <p class="login-hint">Use 8 or more characters with a mix of letters, numbers &amp; symbols.</p>
+                </div>
+
+                <div class="login-field">
+                  <label for="register-confirm" class="login-label">Repeat Password</label>
+                  <input
+                    id="register-confirm"
+                    type="password"
+                    class="login-input"
+                    placeholder="Re-enter password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                  />
+                </div>
+
+                <button id="register-btn" type="submit" class="login-btn">
+                  <span class="login-btn-text">Sign Up</span>
+                  <span class="login-btn-spinner" aria-hidden="true"></span>
+                </button>
+              </form>
+
+              <p class="auth-switch">
+                Already have an account?
+                <a href="/login.html">Sign In</a>
+              </p>
+            </div>
+          </section>
+        </main>
+
+        <footer class="footer landing-footer">
+          <div class="footer-content">
+            <p>&copy; 2026 MediQueue. Clinical Decision Support.</p>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script src="auth-ui.js"></script>
+    <script src="register.js"></script>
+  </body>
+</html>

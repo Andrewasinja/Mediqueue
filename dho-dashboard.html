@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>District Health Command Center - MediQueue</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+  </head>
+  <body class="dho-page" data-auth-roles="dho,admin" data-active-nav="dho">
+    <nav class="navbar">
+      <div class="nav-container">
+        <a href="/" class="brand brand-link">
+          <div class="brand-mark"></div>
+          <span class="brand-name">MediQueue</span>
+        </a>
+        <div class="nav-links-wrap">
+          <div id="app-nav" class="nav-links"></div>
+          <div id="app-user-menu" class="nav-user-menu"></div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="page-container dho-container">
+      <header class="page-header dho-header">
+        <div>
+          <h1 class="page-title">District Health Command Center</h1>
+          <p class="page-subtitle">Real-time clinic inventory, triage volume, and outbreak surveillance</p>
+        </div>
+        <div class="page-actions">
+          <span class="status-badge status-badge-live">
+            <span class="pulse-dot"></span>
+            Live Feed
+          </span>
+          <button id="refreshDhoBtn" type="button" class="btn btn-secondary btn-sm">Refresh Data</button>
+        </div>
+      </header>
+
+      <div class="dho-command-grid">
+        <section class="dho-map-panel card">
+          <div class="card-header">
+            <h2 class="card-title">Sector Map</h2>
+            <p class="card-subtitle">Wakiso &amp; Mukono health facilities</p>
+          </div>
+          <div class="card-body dho-map-body">
+            <div id="map" style="height: 600px; border-radius: 12px;"></div>
+          </div>
+        </section>
+
+        <aside class="dho-sidebar">
+          <div class="card dho-sidebar-card">
+            <div class="card-header">
+              <h2 class="card-title">System Impact</h2>
+              <p class="card-subtitle" id="triage-count-label">Patients triaged (24h)</p>
+            </div>
+            <div class="card-body dho-chart-body">
+              <canvas id="impactChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card dho-sidebar-card">
+            <div class="card-header">
+              <h2 class="card-title">Inventory Traffic Light</h2>
+              <p class="card-subtitle">Critical &amp; warning stock levels</p>
+            </div>
+            <div class="card-body dho-table-body">
+              <table id="inventory-table" class="dho-inventory-table">
+                <thead>
+                  <tr>
+                    <th>Clinic</th>
+                    <th>Medicine</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card dho-sidebar-card">
+            <div class="card-header">
+              <h2 class="card-title">Active Alerts</h2>
+              <p class="card-subtitle">Outbreak &amp; stockout signals</p>
+            </div>
+            <div class="card-body">
+              <div id="alerts-container" class="dho-alerts-container"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="auth.js"></script>
+    <script src="dho-dashboard.js"></script>
+  </body>
+</html>

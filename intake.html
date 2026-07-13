@@ -4,223 +4,159 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Patient Intake - MediQueue</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
   </head>
-  <body>
+  <body class="intake-page" data-auth-roles="clinician,admin" data-active-nav="intake">
     <nav class="navbar">
       <div class="nav-container">
-        <div class="brand">
+        <a href="/" class="brand brand-link">
           <div class="brand-mark"></div>
           <span class="brand-name">MediQueue</span>
-        </div>
-        <div class="nav-links">
-          <a href="/home.html" class="nav-link">Home</a>
-          <a href="/intake.html" class="nav-link active">Patient Intake</a>
-          <a href="/dashboard.html" class="nav-link">Dashboard</a>
-          <a href="/admin.html" class="nav-link">Admin</a>
+        </a>
+        <div class="nav-links-wrap">
+          <div id="app-nav" class="nav-links"></div>
+          <div id="app-user-menu" class="nav-user-menu"></div>
         </div>
       </div>
     </nav>
 
-    <main class="page-container">
-      <div class="page-header">
+    <main class="page-container intake-container">
+      <header class="page-header intake-header">
         <div>
-          <h1 class="page-title">Patient Intake</h1>
-          <p class="page-subtitle">Enter patient information and symptoms for automated urgency evaluation</p>
+          <h1 class="page-title">New Patient Intake Form</h1>
+          <p class="page-subtitle">Register the patient, then continue to AI diagnosis</p>
         </div>
-        <div class="page-actions">
-          <span class="status-badge status-badge-live">
-            <span class="pulse-dot"></span>
-            Live System
-          </span>
-        </div>
-      </div>
+        <span class="status-badge status-badge-live">
+          <span class="pulse-dot"></span>
+          Live System
+        </span>
+      </header>
 
-      <div class="content-grid">
-        <!-- Left Column: Intake Form -->
-        <div class="main-column">
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Patient Information</h2>
-              <p class="card-subtitle">Basic details for urgency evaluation record</p>
-            </div>
-            <div class="card-body">
+      <form id="register-patient-form" class="card intake-form-card" novalidate>
+        <section class="intake-form-section">
+          <div class="intake-form-section-title">General Information</div>
+          <div class="intake-form-section-body">
+            <div class="intake-form-grid">
               <div class="form-group">
-                <label for="patientName" class="form-label">
-                  <svg class="label-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/>
-                    <path d="M2 14C2 11.2 4.7 9 8 9C11.3 9 14 11.2 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                  </svg>
-                  Patient Name
+                <label for="patient-first-name" class="form-label">Patient first name</label>
+                <input
+                  id="patient-first-name"
+                  name="firstName"
+                  type="text"
+                  class="form-input"
+                  placeholder="First name"
+                  autocomplete="given-name"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="patient-surname" class="form-label">Patient surname</label>
+                <input
+                  id="patient-surname"
+                  name="surname"
+                  type="text"
+                  class="form-input"
+                  placeholder="Surname"
+                  autocomplete="family-name"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="patient-dob" class="form-label">Date of birth</label>
+                <input
+                  id="patient-dob"
+                  name="dateOfBirth"
+                  type="date"
+                  class="form-input"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="patient-phone" class="form-label">Phone</label>
+                <input
+                  id="patient-phone"
+                  name="phone"
+                  type="tel"
+                  class="form-input"
+                  placeholder="Mobile or home phone"
+                  autocomplete="tel"
+                  required
+                />
+              </div>
+              <div class="form-group intake-form-span-2">
+                <label for="patient-address" class="form-label">Home address</label>
+                <textarea
+                  id="patient-address"
+                  name="address"
+                  class="form-textarea"
+                  rows="3"
+                  placeholder="Street, village, district"
+                  required
+                ></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="intake-form-section">
+          <div class="intake-form-section-title">Emergency Contact Information</div>
+          <div class="intake-form-section-body">
+            <div class="intake-form-grid">
+              <div class="form-group">
+                <label for="emergency-contact" class="form-label">Emergency contact</label>
+                <input
+                  id="emergency-contact"
+                  name="emergencyContact"
+                  type="text"
+                  class="form-input"
+                  placeholder="Full name"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="emergency-phone" class="form-label">Phone</label>
+                <input
+                  id="emergency-phone"
+                  name="emergencyPhone"
+                  type="tel"
+                  class="form-input"
+                  placeholder="Emergency phone"
+                  required
+                />
+              </div>
+              <div class="form-group intake-form-span-2">
+                <label for="emergency-relationship" class="form-label">
+                  Emergency contact’s relationship to you
                 </label>
-                <input 
-                  id="patientName" 
-                  type="text" 
-                  class="form-input" 
-                  placeholder="Enter patient full name" 
+                <input
+                  id="emergency-relationship"
+                  name="emergencyRelationship"
+                  type="text"
+                  class="form-input"
+                  placeholder="e.g. Spouse, Parent, Sibling"
+                  required
                 />
               </div>
             </div>
           </div>
+        </section>
 
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Symptom Entry</h2>
-              <p class="card-subtitle">Use AI extraction or manual selection</p>
-            </div>
-            <div class="card-body">
-              <div class="form-group">
-                <label for="symptomText" class="form-label">
-                  <svg class="label-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M2 4H14M2 8H14M2 12H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                  </svg>
-                  Describe Symptoms (Free Text)
-                </label>
-                <textarea 
-                  id="symptomText" 
-                  rows="4" 
-                  class="form-textarea" 
-                  placeholder="e.g., patient reports severe chest pain, shortness of breath, and dizziness for the past 2 hours"
-                ></textarea>
-              </div>
-              <button id="extractBtn" class="btn btn-secondary">
-                <svg class="btn-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
-                  <path d="M9 3V9M9 9V15M9 9H15M9 9H3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-                Extract Symptoms with AI
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Select Symptoms</h2>
-              <p class="card-subtitle">Check all that apply</p>
-            </div>
-            <div class="card-body">
-              <div id="symptomContainer" class="symptom-grid">
-                <div class="loading-state">
-                  <div class="spinner"></div>
-                  Loading symptoms from database...
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Quick Scenarios</h2>
-              <p class="card-subtitle">Pre-configured test cases</p>
-            </div>
-            <div class="card-body">
-              <div class="scenario-grid">
-                <button class="scenario-card scenario-critical" data-scenario="critical">
-                  <div class="scenario-icon">🚨</div>
-                  <div class="scenario-title">Critical Case</div>
-                  <div class="scenario-desc">Chest pain, SOB, dizziness</div>
-                </button>
-                <button class="scenario-card scenario-infectious" data-scenario="infectious">
-                  <div class="scenario-icon">🦠</div>
-                  <div class="scenario-title">Infectious Case</div>
-                  <div class="scenario-desc">Fever, abdominal pain, diarrhea</div>
-                </button>
-                <button class="scenario-card scenario-mild" data-scenario="mild">
-                  <div class="scenario-icon">🤒</div>
-                  <div class="scenario-title">Mild Case</div>
-                  <div class="scenario-desc">Cough, sore throat, fatigue</div>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="action-bar">
-            <button id="resetBtn" class="btn btn-secondary">
-              <svg class="btn-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
-                <path d="M2 9C2 5.13 5.13 2 9 2C11.39 2 13.53 3.17 14.74 5M16 9C16 12.87 12.87 16 9 16C6.61 16 4.47 14.83 3.26 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-              Reset Form
-            </button>
-            <button id="runBtn" class="btn btn-primary btn-large">
-              <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M7 4L15 10L7 16V4Z" fill="currentColor"/>
-              </svg>
-              Run Prioritization
-            </button>
-          </div>
+        <div class="intake-form-actions">
+          <button id="resetRegisterBtn" type="button" class="btn btn-secondary">Reset Form</button>
+          <button id="registerPatientBtn" type="submit" class="btn btn-primary btn-large">
+            Register Patient
+          </button>
         </div>
-
-        <!-- Right Column: Live Preview -->
-        <div class="sidebar-column">
-          <div class="card sticky-card">
-            <div class="card-header">
-              <h2 class="card-title">Live Preview</h2>
-              <p class="card-subtitle">Current selection</p>
-            </div>
-            <div class="card-body">
-              <div class="preview-section">
-                <div class="preview-label">Patient Name</div>
-                <div id="previewName" class="preview-value">Not entered</div>
-              </div>
-              <div class="preview-section">
-                <div class="preview-label">Selected Symptoms</div>
-                <div id="previewSymptoms" class="preview-value preview-pills">
-                  <span class="empty-state">No symptoms selected</span>
-                </div>
-              </div>
-              <div class="preview-section">
-                <div class="preview-label">Status</div>
-                <div id="previewStatus" class="preview-status">
-                  <svg class="status-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="2"/>
-                    <path d="M8 4V8L11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                  </svg>
-                  Ready for input
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">What Happens Next?</h2>
-            </div>
-            <div class="card-body">
-              <div class="workflow-steps">
-                <div class="workflow-step">
-                  <div class="step-number">1</div>
-                  <div class="step-content">
-                    <div class="step-title">Symptom Analysis</div>
-                    <div class="step-desc">AI extracts and validates symptoms</div>
-                  </div>
-                </div>
-                <div class="workflow-step">
-                  <div class="step-number">2</div>
-                  <div class="step-content">
-                    <div class="step-title">Urgency Calculation</div>
-                    <div class="step-desc">Priority level assigned automatically</div>
-                  </div>
-                </div>
-                <div class="workflow-step">
-                  <div class="step-number">3</div>
-                  <div class="step-content">
-                    <div class="step-title">Doctor Allocation</div>
-                    <div class="step-desc">Specialist matched to condition</div>
-                  </div>
-                </div>
-                <div class="workflow-step">
-                  <div class="step-number">4</div>
-                  <div class="step-content">
-                    <div class="step-title">Patient Notification</div>
-                    <div class="step-desc">Alert and instructions dispatched</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      </form>
     </main>
 
-    <script src="intake.js"></script>
+    <div id="intake-toast" class="intake-toast" role="status" aria-live="polite"></div>
+
+    <script src="auth.js"></script>
+    <script src="register-patient.js"></script>
   </body>
 </html>

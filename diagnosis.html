@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Diagnosis - MediQueue</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body class="diagnosis-page" data-auth-roles="clinician,admin" data-active-nav="intake">
+    <nav class="navbar">
+      <div class="nav-container">
+        <a href="/" class="brand brand-link">
+          <div class="brand-mark"></div>
+          <span class="brand-name">MediQueue</span>
+        </a>
+        <div class="nav-links-wrap">
+          <div id="app-nav" class="nav-links"></div>
+          <div id="app-user-menu" class="nav-user-menu"></div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="diagnosis-shell">
+      <aside class="diagnosis-rail diagnosis-rail-left">
+        <div class="diagnosis-rail-card">
+          <p class="diagnosis-rail-label">Patient</p>
+          <h2 id="patient-rail-name" class="diagnosis-rail-title">—</h2>
+          <dl class="diagnosis-profile-list">
+            <div>
+              <dt>Date of birth</dt>
+              <dd id="patient-rail-dob">—</dd>
+            </div>
+            <div>
+              <dt>Phone</dt>
+              <dd id="patient-rail-phone">—</dd>
+            </div>
+            <div>
+              <dt>Address</dt>
+              <dd id="patient-rail-address">—</dd>
+            </div>
+            <div>
+              <dt>Emergency contact</dt>
+              <dd id="patient-rail-emergency">—</dd>
+            </div>
+            <div>
+              <dt>Relationship</dt>
+              <dd id="patient-rail-relationship">—</dd>
+            </div>
+            <div>
+              <dt>Emergency phone</dt>
+              <dd id="patient-rail-emergency-phone">—</dd>
+            </div>
+          </dl>
+          <a href="/intake.html" class="diagnosis-back-link">Back to Register</a>
+        </div>
+      </aside>
+
+      <section class="diagnosis-chat-canvas">
+        <div class="diagnosis-chat-frame">
+          <header class="diagnosis-chat-header">
+            <div class="diagnosis-chat-brand">
+              <span class="diagnosis-chat-logo" aria-hidden="true">+</span>
+              <span>Clinical AI</span>
+            </div>
+          </header>
+
+          <div id="chat-messages" class="diagnosis-chat-messages">
+            <div id="chat-empty-state" class="diagnosis-empty-state">
+              <p class="diagnosis-empty-greeting">
+                <span id="empty-state-greeting-text">Good morning</span>,
+                <strong id="empty-state-clinician">Clinician</strong>
+              </p>
+              <h1 class="diagnosis-empty-title">What are the chief complaints?</h1>
+              <p class="diagnosis-empty-subtitle">
+                Describe symptoms in conversation or pick a common prompt below.
+              </p>
+              <div class="diagnosis-prompt-grid" id="diagnosis-prompts">
+                <button type="button" class="diagnosis-prompt-chip" data-prompt="Patient presents with fever, cough, and fatigue for several days.">
+                  <span class="diagnosis-prompt-icon" aria-hidden="true">🌡</span>
+                  <span>Fever, cough, and fatigue</span>
+                </button>
+                <button type="button" class="diagnosis-prompt-chip" data-prompt="Patient reports chest pain and shortness of breath.">
+                  <span class="diagnosis-prompt-icon" aria-hidden="true">❤</span>
+                  <span>Chest pain and breathlessness</span>
+                </button>
+                <button type="button" class="diagnosis-prompt-chip" data-prompt="Patient has watery diarrhea, nausea, and signs of dehydration.">
+                  <span class="diagnosis-prompt-icon" aria-hidden="true">💧</span>
+                  <span>Diarrhea and dehydration</span>
+                </button>
+              </div>
+              <button type="button" class="diagnosis-manual-link" id="manual-symptom-btn">
+                Or select symptoms manually without the AI
+              </button>
+            </div>
+          </div>
+
+          <div id="symptomContainer" class="diagnosis-symptom-source" hidden aria-hidden="true"></div>
+
+          <footer class="diagnosis-composer-wrap">
+            <div class="diagnosis-composer">
+              <input
+                id="chat-input"
+                type="text"
+                class="diagnosis-composer-input"
+                placeholder="Ask whatever you want about the patient..."
+                autocomplete="off"
+              />
+              <button id="chat-send-btn" type="button" class="diagnosis-composer-send" aria-label="Send message">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+            <button id="finish-interview-btn" type="button" class="btn btn-secondary diagnosis-finish-btn">
+              Finish Interview &amp; Extract Symptoms
+            </button>
+          </footer>
+        </div>
+      </section>
+
+      <aside class="diagnosis-rail diagnosis-rail-right">
+        <div class="diagnosis-rail-card">
+          <p class="diagnosis-rail-label">Clinical panel</p>
+          <h2 class="diagnosis-rail-title">Live summary</h2>
+
+          <div class="diagnosis-panel-block">
+            <p class="diagnosis-panel-label">Selected symptoms</p>
+            <div id="previewSymptoms" class="diagnosis-symptom-chips">
+              <span class="empty-state">None selected</span>
+            </div>
+          </div>
+
+          <div class="diagnosis-panel-block">
+            <p class="diagnosis-panel-label">Status</p>
+            <div id="previewStatus" class="preview-status">Waiting for input</div>
+          </div>
+
+          <div class="diagnosis-rail-actions">
+            <button id="resetBtn" type="button" class="btn btn-secondary">Reset Diagnosis</button>
+            <button id="submitBtn" type="button" class="btn btn-primary btn-large">Submit Patient</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <div id="intake-toast" class="intake-toast" role="status" aria-live="polite"></div>
+
+    <script src="auth.js"></script>
+    <script src="diagnosis.js"></script>
+  </body>
+</html>

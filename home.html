@@ -4,157 +4,102 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MediQueue - Home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
   </head>
-  <body class="landing-page">
-    <nav class="navbar">
-      <div class="nav-container">
-        <div class="brand">
-          <div class="brand-mark"></div>
-          <span class="brand-name">MediQueue</span>
-        </div>
-        <div class="nav-links">
-          <a href="/home.html" class="nav-link active">Home</a>
-          <a href="/intake.html" class="nav-link">Patient Intake</a>
-          <a href="/dashboard.html" class="nav-link">Dashboard</a>
-          <a href="/admin.html" class="nav-link">Admin</a>
-        </div>
-      </div>
-    </nav>
-
-    <main class="hero-section">
-      <div class="hero-content">
-        <div class="hero-badge">
-          <svg class="badge-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M8 1C8 1 6 3 6 5C6 6.1 6.9 7 8 7C9.1 7 10 6.1 10 5C10 3 8 1 8 1Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"/>
-            <path d="M3 8L5 6L7 8M13 8L11 6L9 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M8 9V15M5 12H11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-          <span>Smart Urgency Evaluation System</span>
-        </div>
-        
-        <h1 class="hero-title">
-          Intelligent Patient 
-          <span class="gradient-text">Urgency Evaluation & Allocation</span>
-        </h1>
-        
-        <p class="hero-description">
-          Streamline emergency department operations with automated patient urgency evaluation, 
-          specialty-based physician allocation, and evidence-based clinical decision support.
-        </p>
-
-        <div class="hero-actions">
-          <a href="/intake.html" class="btn btn-primary btn-large">
-            <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            Start New Patient
+  <body class="landing-page" data-guest-page="true" data-active-nav="home">
+    <div class="landing-frame">
+      <div class="landing-shell">
+        <header class="landing-topbar">
+          <a href="/" class="brand brand-link">
+            <div class="brand-mark"></div>
+            <span class="brand-name">MediQueue</span>
           </a>
-          <a href="/dashboard.html" class="btn btn-secondary btn-large">
-            <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <rect x="3" y="3" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
-              <rect x="11" y="3" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
-              <rect x="3" y="11" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
-              <rect x="11" y="11" width="6" height="6" rx="1" stroke="currentColor" stroke-width="2"/>
-            </svg>
-            View Dashboard
-          </a>
-        </div>
-      </div>
-
-      <div class="hero-cards">
-        <div class="feature-card">
-          <div class="feature-icon feature-icon-primary">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            </svg>
+          <div class="landing-topbar-actions">
+            <div id="app-nav" class="nav-links landing-nav-links"></div>
+            <div id="app-user-menu" class="nav-user-menu"></div>
           </div>
-          <h3>Smart Prioritization</h3>
-          <p>AI agents analyze symptoms to calculate urgency and assign appropriate priority levels automatically.</p>
-        </div>
+        </header>
 
-        <div class="feature-card">
-          <div class="feature-icon feature-icon-success">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <path d="M9 11L12 14L22 4M21 12V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V5C3 3.9 3.9 3 5 3H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
+        <main class="hero-section">
+          <div class="hero-content">
+            <h1 class="hero-title">
+              Fast, Efficient
+              <span class="gradient-text">Clinical Triage</span>
+            </h1>
+
+            <p class="hero-description">
+              Streamline intake with automated urgency scoring, specialist allocation,
+              and evidence-based decision support built for busy clinics.
+            </p>
+
+            <div id="hero-actions" class="hero-actions"></div>
           </div>
-          <h3>Doctor Allocation</h3>
-          <p>Automatic specialist matching based on condition type and symptom patterns for optimal care delivery.</p>
-        </div>
 
-        <div class="feature-card">
-          <div class="feature-icon feature-icon-warning">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
-              <path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
+          <div class="hero-panel">
+            <div class="hero-panel-card">
+              <div class="hero-panel-header">
+                <h2>What you get</h2>
+                <p>Built for clinicians and district health teams</p>
+              </div>
+
+              <div class="hero-cards">
+                <div class="feature-card">
+                  <h3>Smart Prioritization</h3>
+                  <p>AI agents score urgency and assign priority automatically.</p>
+                </div>
+
+                <div class="feature-card">
+                  <h3>Doctor Allocation</h3>
+                  <p>Match specialists to condition type and symptom patterns.</p>
+                </div>
+
+                <div class="feature-card">
+                  <h3>Clinical Insights</h3>
+                  <p>Knowledge-backed condition suggestions with confidence.</p>
+                </div>
+
+                <div class="feature-card">
+                  <h3>Agent Trace</h3>
+                  <p>Transparent step-by-step decisions from intake to allocation.</p>
+                </div>
+              </div>
+            </div>
           </div>
-          <h3>Clinical Insights</h3>
-          <p>SQLite-backed disease knowledge base provides likely condition suggestions with confidence scores.</p>
-        </div>
+        </main>
 
-        <div class="feature-card">
-          <div class="feature-icon feature-icon-info">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            </svg>
+        <section id="stats-section" class="stats-section">
+          <div class="stats-container">
+            <div class="stat-card">
+              <div class="stat-value" id="totalPatients">0</div>
+              <div class="stat-label">Patients Processed</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="criticalCases">0</div>
+              <div class="stat-label">Critical Cases</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="activeDoctors">8</div>
+              <div class="stat-label">Active Specialists</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="diseaseCount">0</div>
+              <div class="stat-label">Known Conditions</div>
+            </div>
           </div>
-          <h3>Agent Trace</h3>
-          <p>Full transparency with step-by-step agent decision tracking from intake through allocation.</p>
-        </div>
+        </section>
+
+        <footer class="footer landing-footer">
+          <div class="footer-content">
+            <p>&copy; 2026 MediQueue. Clinical Decision Support.</p>
+          </div>
+        </footer>
       </div>
-    </main>
+    </div>
 
-    <section class="stats-section">
-      <div class="stats-container">
-        <div class="stat-card">
-          <div class="stat-value" id="totalPatients">0</div>
-          <div class="stat-label">Patients Processed</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="criticalCases">0</div>
-          <div class="stat-label">Critical Cases</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="activeDoctors">8</div>
-          <div class="stat-label">Active Specialists</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="diseaseCount">0</div>
-          <div class="stat-label">Known Conditions</div>
-        </div>
-      </div>
-    </section>
-
-    <footer class="footer">
-      <div class="footer-content">
-        <p>&copy; 2026 MediQueue. Clinical Decision Support.</p>
-      </div>
-    </footer>
-
-    <script>
-      // Load stats on page load
-      async function loadStats() {
-        try {
-          const [logsRes, diseasesRes] = await Promise.all([
-            fetch('/api/logs'),
-            fetch('/api/diseases')
-          ]);
-          
-          const logs = await logsRes.json();
-          const diseases = await diseasesRes.json();
-          
-          document.getElementById('totalPatients').textContent = logs.length || 0;
-          document.getElementById('criticalCases').textContent = 
-            logs.filter(l => l.priority === 'high').length || 0;
-          document.getElementById('diseaseCount').textContent = diseases.length || 0;
-        } catch (err) {
-          console.error('Failed to load stats:', err);
-        }
-      }
-
-      loadStats();
-    </script>
+    <script src="auth.js"></script>
   </body>
 </html>

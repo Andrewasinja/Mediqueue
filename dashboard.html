@@ -4,20 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dashboard - MediQueue</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
   </head>
-  <body>
+  <body data-auth-roles="clinician,admin" data-active-nav="dashboard">
     <nav class="navbar">
       <div class="nav-container">
-        <div class="brand">
+        <a href="/" class="brand brand-link">
           <div class="brand-mark"></div>
           <span class="brand-name">MediQueue</span>
-        </div>
-        <div class="nav-links">
-          <a href="/home.html" class="nav-link">Home</a>
-          <a href="/intake.html" class="nav-link">Patient Intake</a>
-          <a href="/dashboard.html" class="nav-link active">Dashboard</a>
-          <a href="/admin.html" class="nav-link">Admin</a>
+        </a>
+        <div class="nav-links-wrap">
+          <div id="app-nav" class="nav-links"></div>
+          <div id="app-user-menu" class="nav-user-menu"></div>
         </div>
       </div>
     </nav>
@@ -97,6 +99,36 @@
           </div>
         </div>
 
+        <!-- Clinic Store -->
+        <div class="card clinic-store-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Clinic Store</h2>
+              <p class="card-subtitle" id="clinicStoreName">Loading inventory...</p>
+            </div>
+          </div>
+          <div class="card-body clinic-store-body">
+            <div class="table-wrap">
+              <table class="data-table clinic-inventory-table">
+                <thead>
+                  <tr>
+                    <th>Medicine</th>
+                    <th>Category</th>
+                    <th>In stock</th>
+                    <th>Standard dose</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="clinicInventoryBody">
+                  <tr>
+                    <td colspan="5" class="table-empty">Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
         <!-- Latest Result -->
         <div id="latestResult" class="card latest-result-card" style="display: none;">
           <div class="card-header">
@@ -107,6 +139,7 @@
             <button id="viewDetailsBtn" class="btn btn-primary btn-sm">View Full Details</button>
           </div>
           <div class="card-body">
+            <div id="latestInventoryBanners" class="inventory-banners"></div>
             <div class="result-summary-grid">
               <div class="result-summary-item">
                 <div class="result-summary-label">Urgency Level</div>
@@ -124,36 +157,10 @@
           </div>
         </div>
 
-        <!-- Simulation Tools -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">Surge Simulation</h2>
-            <p class="card-subtitle">Test system under load</p>
-          </div>
-          <div class="card-body">
-            <div class="simulate-grid">
-              <button class="simulate-btn simulate-critical" data-surge="critical">
-                <span class="simulate-icon">🚨</span>
-                <span>Critical Surge</span>
-              </button>
-              <button class="simulate-btn simulate-infectious" data-surge="infectious">
-                <span class="simulate-icon">🦠</span>
-                <span>Infectious Surge</span>
-              </button>
-              <button class="simulate-btn simulate-dehydration" data-surge="dehydration">
-                <span class="simulate-icon">💧</span>
-                <span>Dehydration Surge</span>
-              </button>
-            </div>
-            <p id="simulationText" class="simulation-status">No surge simulation active</p>
-          </div>
-        </div>
-
         <!-- Patient Queue -->
         <div class="card queue-card">
           <div class="card-header">
             <h2 class="card-title">Patient Queue</h2>
-            <p class="card-subtitle">Ordered by urgency and timestamp</p>
           </div>
           <div class="card-body">
             <div id="queueContainer" class="queue-container">
@@ -207,6 +214,7 @@
       </div>
     </div>
 
+    <script src="auth.js"></script>
     <script src="dashboard.js"></script>
   </body>
 </html>
